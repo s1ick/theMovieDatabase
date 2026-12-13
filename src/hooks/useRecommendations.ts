@@ -1,60 +1,33 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Movie } from '../types/movie';
 
-export const useRecommendations = (favorites: Movie[], allMovies: Movie[]) => {
-  const [recommendations, setRecommendations] = useState<Movie[]>([]);
+function genres(movie: Movie): string[] {
+  return (movie.Genre || '').split(',').map(value => value.trim())
+    .filter(value => value && value !== 'N/A');
+}
 
-  const userPreferences = useMemo(() => {
-    const genreCount: Record<string, number> = {};
-    
-    favorites.forEach(movie => {
-      if (movie.Genre) {
-        movie.Genre.split(', ').forEach(genre => {
-          genreCount[genre] = (genreCount[genre] || 0) + 1;
-        });
+export const useRecommendations = (favorites: Movie[], allMovies: Movie[]): Movie[] =>
+  useMemo(() => {
+    if (!favorites.length || !allMovies.length) return [];
+
+    const excluded = new Set(favorites.map(movie => movie.imdbID));
+    const weights = new Map<string, number>();
+    for (const movie of favorites) {
+      for (const genre of genres(movie)) {
+        weights.set(genre, (weights.get(genre) ?? 0) + 1);
       }
-    });
-
-    return genreCount;
-  }, [favorites]);
-
-  useEffect(() => {
-    if (favorites.length === 0 || allMovies.length === 0) {
-      setRecommendations([]);
-      return;
     }
 
-    const currentYear = new Date().getFullYear();
+    const cutoff = new Date().getFullYear() - 10;
+    const ranked: { movie: Movie; score: number }[] = [];
+    for (const movie of allMovies) {
+      if (excluded.has(movie.imdbID)) continue;
+      excluded.add(movie.imdbID);
+      const bonus = parseInt(movie.Year, 10) >= cutoff ? 1 : 0;
+      const score = genres(movie).reduce((sum, genre) => sum + (weights.get(genre) ?? 0), bonus);
+      ranked.push({ movie, score });
+    }
 
-    const scoredMovies = allMovies
-      .filter(movie => !favorites.some(fav => fav.imdbID === movie.imdbID))
-      .map(movie => {
-        let score = 0;
-
-        // + Жанровая оценка
-        if (movie.Genre) {
-          movie.Genre.split(', ').forEach(genre => {
-            score += (userPreferences[genre] || 0);
-          });
-        }
-
-        // + Небольшой бонус свежим фильмам (например, после 2015 года)
-        const year = parseInt(movie.Year);
-        if (!isNaN(year) && year >= currentYear - 10) {
-          score += 1;
-        }
-
-        return { ...movie, score };
-      });
-
-    // Сортировка: по баллам и немного рандома
-    const sorted = scoredMovies.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      return Math.random() - 0.5;
-    });
-
-    setRecommendations(sorted.slice(0, 10));
-  }, [favorites, allMovies, userPreferences]);
-
-  return recommendations;
-};
+    // Stable sort preserves search order when scores match.
+    return ranked.sort((a, b) => b.score - a.score).slice(0, 10).map(entry => entry.movie);
+  }, [favorites, allMovies]);

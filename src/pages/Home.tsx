@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Movie } from '../types/movie';
 import MovieCard from '../components/MovieCard';
 import SearchBar from '../components/SearchBar';
@@ -12,7 +12,14 @@ const Home = ({ onSearch, onSelectMovie }: HomeProps) => {
   const [error, setError] = useState<string | null>(null);
   const [localMovies, setLocalMovies] = useState<Movie[]>([]);
 
+  const activeRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => activeRequest.current?.abort(), []);
+
   const handleSearch = async (query: string) => {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    setError(null);
     try {
       if (!query.trim()) {
         setLocalMovies([]);
@@ -21,7 +28,8 @@ const Home = ({ onSearch, onSelectMovie }: HomeProps) => {
       }
 
       const response = await fetch(
-        `https://www.omdbapi.com/?s=${encodeURIComponent(query)}&apikey=${process.env.REACT_APP_OMDB_API_KEY}`
+        `https://www.omdbapi.com/?s=${encodeURIComponent(query.trim())}&apikey=${process.env.REACT_APP_OMDB_API_KEY}`,
+        { signal: controller.signal }
       );
       
       if (!response.ok) {
@@ -29,6 +37,7 @@ const Home = ({ onSearch, onSelectMovie }: HomeProps) => {
       }
 
       const data = await response.json();
+      if (controller.signal.aborted) return;
       
       if (data.Response === 'False') {
         setLocalMovies([]);
@@ -49,8 +58,8 @@ const Home = ({ onSearch, onSelectMovie }: HomeProps) => {
       setLocalMovies(results);
       onSearch(results);
       setError(null);
-    } catch (err) {
-      console.error('Search error:', err);
+    } catch {
+      if (controller.signal.aborted) return;
       setError('Failed to search movies. Please try again.');
       setLocalMovies([]);
       onSearch([]);

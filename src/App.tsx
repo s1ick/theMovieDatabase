@@ -74,8 +74,9 @@ function App() {
   const handleSearchResults = (results: Movie[]) => {
     setMovies(results);
     setAllMovies(prev => {
-      const newMovies = results.filter(m => !prev.some(p => p.imdbID === m.imdbID));
-      return [...prev, ...newMovies];
+      const byId = new Map(prev.map(movie => [movie.imdbID, movie]));
+      for (const movie of results) byId.set(movie.imdbID, movie);
+      return Array.from(byId.values());
     });
   };
 
