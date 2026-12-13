@@ -16,4 +16,4 @@ entry
   })
   .catch(() => root.render(<p role="alert">Could not load the application. Please refresh.</p>));
 
-if (process.env.NODE_ENV === 'production') registerServiceWorker();
+if (import.meta.env.PROD) registerServiceWorker();

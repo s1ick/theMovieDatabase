@@ -7,7 +7,7 @@ const fallback =
   );
 
 export function poster(url: string): string {
-  if (demo && /^tt[0-9]+\.svg$/.test(url)) return process.env.PUBLIC_URL + '/' + url;
+  if (demo && /^tt[0-9]+\.svg$/.test(url)) return import.meta.env.BASE_URL + url;
   return url?.startsWith('https://') ? url : fallback;
 }
 

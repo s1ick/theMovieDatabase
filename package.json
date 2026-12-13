@@ -3,42 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@firebase/auth": "^1.10.0",
-    "@react-firebase/auth": "^0.2.10",
-    "@reduxjs/toolkit": "^2.16.0",
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/react": "^16.3.0",
-    "@types/jest": "^27.5.2",
-    "@types/node": "^16.18.126",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.2",
-    "@types/react-router-dom": "^5.3.3",
-    "axios": "^1.22.0",
-    "firebase": "^11.6.0",
+    "firebase": "^13.5.0",
     "framer-motion": "^12.6.3",
-    "i18next": "^23.7.18",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-firebase-hooks": "^5.1.1",
-    "react-i18next": "^12.3.1",
-    "react-redux": "^9.2.0",
-    "react-router-dom": "^6.30.6",
-    "react-scripts": "5.0.1",
-    "typescript": "^4.9.5",
-    "web-vitals": "^2.1.4",
-    "workbox-webpack-plugin": "^6.5.4"
+    "react-firebase-hooks": "^5.1.1"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "npm run build && node e2e/smoke.cjs",
+    "preview": "vite preview"
   },
   "browserslist": {
     "production": [
@@ -53,10 +30,15 @@
     ]
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/user-event": "^14.6.1",
     "autoprefixer": "^10.4.16",
     "postcss": "^8.4.31",
-    "tailwindcss": "^3.3.3"
+    "tailwindcss": "^3.3.3",
+    "vite": "^8.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "typescript": "~5.9.3",
+    "playwright": "^1.56.1"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
   }
 }
