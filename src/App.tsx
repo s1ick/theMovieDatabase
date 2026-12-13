@@ -1,179 +1,104 @@
-import { useState, useEffect } from 'react';
-import { useAuthState } from 'react-firebase-hooks/auth';
-import { auth, db } from './firebase';
-import { collection, doc, setDoc, deleteDoc, onSnapshot } from 'firebase/firestore';
+import { useState, ReactNode } from 'react';
 import { Movie } from './types/movie';
 import Favorites from './components/Favorites';
 import MovieDetails from './components/MovieDetails';
 import Home from './pages/Home';
 import Recommendations from './components/Recommendations';
-import Auth from './components/Auth';
-import UserProfile from './components/UserProfile';
 import { useRecommendations } from './hooks/useRecommendations';
-import './App.css';
+import { downloadCSV } from './csv';
+import { sample } from './sample';
 
-function App() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [allMovies, setAllMovies] = useState<Movie[]>([]);
-  const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'search' | 'favorites' | 'recommendations'>('search');
-  const [user, loading] = useAuthState(auth);
-  const [favorites, setFavorites] = useState<Movie[]>([]);
+interface Account {
+  favorites: Movie[];
+  profile: ReactNode;
+  save: (id: string, movie?: Movie) => Promise<void>;
+}
 
-  // Загрузка избранного из Firestore
-  useEffect(() => {
-    if (!user) {
-      setFavorites([]);
+export default function App({ account }: { account?: Account }) {
+  const [local, setLocal] = useState<Movie[]>([]);
+  const [catalog, setCatalog] = useState<Movie[]>(account ? [] : sample);
+  const [selected, select] = useState<string | null>(null);
+  const [tab, setTab] = useState<'search' | 'favorites' | 'recommendations'>('search');
+  const favorites = account?.favorites ?? local;
+  const recommendations = useRecommendations(favorites, catalog);
+
+  function save(id: string, movie?: Movie) {
+    if (account) {
+      void account.save(id, movie);
       return;
     }
-
-    const unsubscribe = onSnapshot(
-      collection(db, 'users', user.uid, 'favorites'),
-      (snapshot) => {
-        const favs = snapshot.docs.map(doc => ({
-          imdbID: doc.id,
-          Title: doc.data().Title,
-          Year: doc.data().Year,
-          Poster: doc.data().Poster,
-          Type: doc.data().Type,
-          Genre: doc.data().Genre,
-          addedAt: doc.data().addedAt
-        } as Movie));
-        setFavorites(favs);
-      }
-    );
-
-    return () => unsubscribe();
-  }, [user]);
-
-  const addFavorite = async (movie: Movie) => {
-    if (!user) return;
-  
-    const movieData = {
-      imdbID: movie.imdbID,
-      Title: movie.Title,
-      Year: movie.Year,
-      Poster: movie.Poster,
-      Type: movie.Type || 'movie',
-      Genre: movie.Genre || '', // Если Genre undefined, ставим пустую строку
-      addedAt: new Date().toISOString()
-    };
-  
-    try {
-      await setDoc(doc(db, 'users', user.uid, 'favorites', movie.imdbID), movieData);
-    } catch (error) {
-      console.error('Error adding favorite movie:', error);
-    }
-  };
-
-  const removeFavorite = async (id: string) => {
-    if (!user) return;
-    await deleteDoc(doc(db, 'users', user.uid, 'favorites', id));
-  };
-
-  const handleSearchResults = (results: Movie[]) => {
-    setMovies(results);
-    setAllMovies(prev => {
-      const byId = new Map(prev.map(movie => [movie.imdbID, movie]));
-      for (const movie of results) byId.set(movie.imdbID, movie);
-      return Array.from(byId.values());
+    setLocal((previous) => {
+      const others = previous.filter((item) => item.imdbID !== id);
+      return movie ? [...others, movie] : others;
     });
-  };
-
-  const recommendations = useRecommendations(favorites, allMovies);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
   }
 
+  function remember(results: Movie[]) {
+    setCatalog((previous) => {
+      const movies = new Map(previous.map((item) => [item.imdbID, item]));
+      for (const movie of results) movies.set(movie.imdbID, movie);
+      return Array.from(movies.values());
+    });
+  }
+
+  const isFavorite = favorites.some((movie) => movie.imdbID === selected);
+  const tabs = {
+    search: 'Search Movies',
+    favorites: 'Favorites (' + favorites.length + ')',
+    recommendations: 'Recommendations',
+  };
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="max-w-7xl mx-auto p-4 flex flex-wrap gap-2 justify-between items-center">
           <h1 className="text-xl font-bold text-gray-800">Movie Finder</h1>
-          {user ? <UserProfile /> : <div className="w-24"></div>}
+          {account?.profile ?? (
+            <p className="text-sm text-gray-600">Demo · 4 films · Favorites last until reload</p>
+          )}
         </div>
       </header>
-
       <main className="max-w-7xl mx-auto px-4 py-6">
-        {!user ? (
-          <Auth />
-        ) : (
-          <>
-            <div className="flex border-b mb-6 space-x-4">
-              <button
-                className={`px-4 py-2 font-medium text-sm rounded-t-lg ${
-                  activeTab === 'search' 
-                    ? 'border-b-2 border-blue-500 text-blue-600 bg-blue-50' 
-                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                } transition-colors`}
-                onClick={() => setActiveTab('search')}
-              >
-                Search Movies
-              </button>
-              <button
-                className={`px-4 py-2 font-medium text-sm rounded-t-lg ${
-                  activeTab === 'favorites' 
-                    ? 'border-b-2 border-red-500 text-red-600 bg-red-50' 
-                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                } transition-colors`}
-                onClick={() => setActiveTab('favorites')}
-              >
-                Favorites ({favorites.length})
-              </button>
-              <button
-                className={`px-4 py-2 font-medium text-sm rounded-t-lg ${
-                  activeTab === 'recommendations' 
-                    ? 'border-b-2 border-purple-500 text-purple-600 bg-purple-50' 
-                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
-                } transition-colors`}
-                onClick={() => setActiveTab('recommendations')}
-              >
-                Recommendations
-              </button>
-            </div>
-
-            {activeTab === 'search' ? (
-  <Home onSearch={handleSearchResults} onSelectMovie={setSelectedMovie} />
-) : activeTab === 'favorites' ? (
-  <Favorites 
-    favorites={favorites} 
-    onSelect={setSelectedMovie}
-    onRemove={removeFavorite}
-    onExport={() => {}}
-  />
-) : (
-  <Recommendations 
-    recommendations={recommendations}
-    onAddFavorite={addFavorite}
-    onSelectMovie={setSelectedMovie}
-  />
-)}
-
-            {selectedMovie && (
-              <MovieDetails 
-                imdbID={selectedMovie}
-                onClose={() => setSelectedMovie(null)}
-                isFavorite={favorites.some(fav => fav.imdbID === selectedMovie)}
-                onToggleFavorite={() => {
-                  const movie = [...movies, ...favorites, ...recommendations].find(m => m.imdbID === selectedMovie);
-                  if (movie) {
-                    favorites.some(fav => fav.imdbID === selectedMovie)
-                      ? removeFavorite(selectedMovie)
-                      : addFavorite(movie);
-                  }
-                }}
-              />
-            )}
-          </>
+        <nav className="flex flex-wrap border-b mb-6">
+          {(['search', 'favorites', 'recommendations'] as const).map((key) => (
+            <button
+              key={key}
+              aria-pressed={tab === key}
+              onClick={() => setTab(key)}
+              className={
+                'p-3 text-sm font-medium ' +
+                (tab === key ? 'border-b-2 border-blue-500 text-blue-700 bg-blue-50' : 'text-gray-600')
+              }
+            >
+              {tabs[key]}
+            </button>
+          ))}
+        </nav>
+        {tab === 'search' && <Home onSearch={remember} onSelectMovie={select} />}
+        {tab === 'favorites' && (
+          <Favorites
+            favorites={favorites}
+            onSelect={select}
+            onRemove={(id) => save(id)}
+            onExport={() => downloadCSV(favorites)}
+          />
+        )}
+        {tab === 'recommendations' && (
+          <Recommendations
+            recommendations={recommendations}
+            onAddFavorite={(movie) => save(movie.imdbID, movie)}
+            onSelectMovie={select}
+          />
+        )}
+        {selected && (
+          <MovieDetails
+            key={selected}
+            imdbID={selected}
+            onClose={() => select(null)}
+            isFavorite={isFavorite}
+            onToggleFavorite={(movie) => save(selected, isFavorite ? undefined : movie)}
+          />
         )}
       </main>
     </div>
   );
 }
-
-export default App;

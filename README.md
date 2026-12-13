@@ -1,54 +1,31 @@
-```markdown
-# 🎬 Movie Finder (Firebase Edition)
+# Movie Finder · React
 
-[![React](https://img.shields.io/badge/React-18.2-blue)](https://reactjs.org/)
-[![Firebase](https://img.shields.io/badge/Firebase-9.22-orange)](https://firebase.google.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-4.9-blue)](https://www.typescriptlang.org/)
+Поиск фильмов, карточки с описаниями, избранное, рекомендации и выгрузка CSV. В деморежиме доступны четыре примера, в том числе Dune и Arrival. Список избранного в этом режиме живёт до перезагрузки. Вход не требуется.
 
-Приложение для поиска фильмов с аутентификацией и синхронизацией избранного через Firebase.
+## Подключение OMDb и Firebase
 
-## 🔐 Тестовый доступ
-```
-Логин: admin@admin.ru
-Пароль: 123456
-```
+Скопируйте `.env.example` в `.env.local` и заполните переменные. В Firebase включите Email/Password и Google, создайте Firestore и ограничьте доступ к личным данным по UID. Перезапустите приложение или пересоберите его. Появятся экран входа, поиск в OMDb, сохранение избранного и оценки.
 
-## 🚀 Основные функции
-- 🔍 Поиск фильмов через OMDb API
-- ❤️ Сохранение в избранное (Firestore)
-- 👤 Авторизация (Email/Google)
-- 📱 Адаптивный интерфейс
-- 🛡 TypeScript + Firebase Security Rules
+Клиентские переменные видны в собранном JavaScript. Используйте ограничения API и правила доступа Firestore. Секретные ключи размещайте только на сервере.
 
-## 🛠 Технологии
-| Технология       | Назначение                      |
-|------------------|---------------------------------|
-| Firebase Auth    | Аутентификация пользователей    |
-| Firestore        | Хранение избранных фильмов      |
-| React Query      | Кеширование API-запросов        |
-| React Hook Form  | Валидация форм                  |
-| Framer Motion    | Анимации интерфейса             |
+## Запуск
 
-## 🚧 Roadmap 2024
-
-### Q2 2024
-- [x] Базовая авторизация
-- [x] Система рейтингов фильмов ★★★★★
-- [x] Оффлайн-режим (PWA)
-- [x] Экспорт избранного в CSV
-
-### Q3 2024
-- [x] Микросервис рекомендаций (React)
-
-## 🛠 Установка
-```bash
-git clone https://github.com/s1ick/theMovieDatabase.git
-cd movie-finder
-npm install
-echo "REACT_APP_FIREBASE_CONFIG='your-config'" > .env
+```sh
+npm ci
 npm start
 ```
 
-## 🤝 Как помочь проекту
-1. Сообщайте о багах в Issues
-2. Предлагайте улучшения через Pull Requests
+Команда `npm run build` создаёт production-сборку.
+
+## Проверка в Chromium
+
+После сборки выполните команды из корня проекта. Playwright устанавливается отдельно от зависимостей приложения.
+
+```sh
+npm install --prefix e2e --no-save playwright@1.56.1
+npx --prefix e2e playwright install chromium
+node e2e/smoke.cjs
+```
+
+Тест открывает собранные файлы в браузере, перехватывает сетевые запросы и проверяет основной сценарий и ширину страницы на мобильном экране. Можно указать установленный Chromium через переменную `CHROMIUM_PATH`.
+Для проверки используйте деморежим без клиентских ключей.

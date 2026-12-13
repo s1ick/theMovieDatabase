@@ -8,29 +8,26 @@ interface RatingProps {
 }
 
 const Rating = ({ movieId, size = 'md' }: RatingProps) => {
-  const {
-    userRating,
-    averageRating,
-    ratingsCount,
-    isLoading,
-    rateMovie
-  } = useRating(movieId);
+  const { userRating, averageRating, ratingsCount, isLoading, error, rateMovie } = useRating(movieId);
 
   const sizeClasses = {
     sm: 'text-xl',
     md: 'text-2xl',
-    lg: 'text-3xl'
+    lg: 'text-3xl',
   };
 
   const [hoverRating, setHoverRating] = useState<number | null>(null);
 
-  if (isLoading) return (
-    <div className="flex space-x-1">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <div key={star} className={`${sizeClasses[size]} text-gray-300`}>★</div>
-      ))}
-    </div>
-  );
+  if (isLoading)
+    return (
+      <div className="flex space-x-1">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <div key={star} className={`${sizeClasses[size]} text-gray-300`}>
+            ★
+          </div>
+        ))}
+      </div>
+    );
 
   return (
     <div className="flex flex-col space-y-1">
@@ -40,9 +37,7 @@ const Rating = ({ movieId, size = 'md' }: RatingProps) => {
             key={star}
             type="button"
             className={`${sizeClasses[size]} ${
-              star <= (hoverRating || userRating || 0)
-                ? 'text-yellow-400'
-                : 'text-gray-300'
+              star <= (hoverRating || userRating || 0) ? 'text-yellow-400' : 'text-gray-300'
             }`}
             onClick={() => rateMovie(star)}
             onMouseEnter={() => setHoverRating(star)}
@@ -56,6 +51,7 @@ const Rating = ({ movieId, size = 'md' }: RatingProps) => {
         ))}
       </div>
       <div className="text-sm text-gray-500">
+        {error && <span role="alert">{error}</span>}
         {ratingsCount > 0 ? (
           <span>
             Average: {averageRating.toFixed(1)} ({ratingsCount} ratings)

@@ -15,11 +15,12 @@ const SearchBar = ({ onSearch }: SearchBarProps) => {
   return (
     <form onSubmit={handleSubmit} className="flex space-x-2">
       <input
-        type="text"
+        type="search"
+        aria-label="Search movies"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search for movies..."
-        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="min-w-0 flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
       <button
         type="submit"

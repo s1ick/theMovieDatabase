@@ -1,74 +1,55 @@
-const CACHE_NAME = 'movie-app-v5';
-const ASSETS = [
-  '/',
-  '/index.html',
-  '/static/js/main*.js',
-  '/static/css/main*.css',
-  '/manifest.json',
-  '/logo192.png',
-  '/logo512.png',
-  '/favicon.ico'
-];
+const prefix = 'movie-react:' + self.registration.scope + ':';
+const cacheName = prefix + 'v1';
+const index = new URL('./', self.registration.scope).href;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log('[SW] Caching app shell');
-        return cache.addAll(ASSETS);
-      })
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.add(index)));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cache => {
-          if (cache !== CACHE_NAME) {
-            console.log('[SW] Removing old cache:', cache);
-            return caches.delete(cache);
-          }
-        })
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key === 'movie-app-v5' || (key.startsWith(prefix) && key !== cacheName))
+          .map((key) => caches.delete(key)),
       );
-    }).then(() => self.clients.claim())
+      await self.clients.claim();
+    })(),
   );
 });
 
+// Never cache API calls, requests with query strings or other applications' resources.
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  
-  // Не кешируем POST-запросы и chrome-extension
-  if (req.method !== 'GET' || req.url.startsWith('chrome-extension://')) {
+  const request = event.request;
+  if (
+    request.method !== 'GET' ||
+    !request.url.startsWith(self.registration.scope) ||
+    new URL(request.url).search ||
+    request.headers.has('authorization')
+  )
     return;
-  }
-
+  const page = request.mode === 'navigate';
+  if (!page && !['script', 'style', 'font', 'image'].includes(request.destination)) return;
+  const key = page ? index : request;
   event.respondWith(
-    caches.match(req).then(cachedResponse => {
-      if (cachedResponse) {
-        console.log('[SW] Serving from cache:', req.url);
-        return cachedResponse;
+    (async () => {
+      const cache = await caches.open(cacheName);
+      try {
+        const response = await fetch(request);
+        if (
+          response.ok &&
+          response.type === 'basic' &&
+          !response.redirected &&
+          !/no-store|private/i.test(response.headers.get('cache-control') || '')
+        ) {
+          await cache.put(key, response.clone()).catch(() => {});
+        }
+        return response;
+      } catch {
+        return (await cache.match(key)) || Response.error();
       }
-
-      return fetch(req).then(networkResponse => {
-        if (!networkResponse || networkResponse.status !== 200) {
-          return networkResponse;
-        }
-
-        console.log('[SW] Caching new resource:', req.url);
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(req, responseToCache);
-        });
-
-        return networkResponse;
-      }).catch(() => {
-        // Fallback для ошибок сети
-        if (req.headers.get('accept').includes('text/html')) {
-          return caches.match('/index.html');
-        }
-      });
-    })
+    })(),
   );
 });
