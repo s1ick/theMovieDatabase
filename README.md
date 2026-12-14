@@ -1,5 +1,7 @@
 # Movie Finder · React
 
+[![Сборка и тесты](https://github.com/s1ick/theMovieDatabase/actions/workflows/build.yml/badge.svg)](https://github.com/s1ick/theMovieDatabase/actions/workflows/build.yml)
+
 Поиск фильмов, карточки с описаниями, избранное, рекомендации и выгрузка CSV. В деморежиме доступны четыре примера, в том числе Dune и Arrival. Список избранного в этом режиме живёт до перезагрузки. Вход не требуется.
 
 ## Подключение OMDb и Firebase
