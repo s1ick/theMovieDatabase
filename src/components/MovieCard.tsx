@@ -22,10 +22,10 @@ const MovieCard = ({ movie, onClick }: MovieCardProps) => {
         loading="lazy"
       />
       <div className="p-4">
-        <h3 className="font-semibold text-lg truncate">{movie.Title}</h3>
+        <h2 className="font-semibold text-lg truncate">{movie.Title}</h2>
         <p className="text-gray-600 text-sm">{movie.Year}</p>
         {movie.Genre && (
-          <p className="text-gray-500 text-xs mt-1 truncate">{movie.Genre.split(', ')[0]}</p>
+          <p className="text-gray-600 text-xs mt-1 truncate">{movie.Genre.split(', ')[0]}</p>
         )}
       </div>
     </motion.button>
