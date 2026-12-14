@@ -8,9 +8,15 @@ interface RecommendationsProps {
   onSelectMovie: (id: string) => void;
 }
 
-const Recommendations = ({ recommendations, onAddFavorite, onSelectMovie }: RecommendationsProps) => {
+const Recommendations = ({
+  recommendations,
+  onAddFavorite,
+  onSelectMovie,
+}: RecommendationsProps) => {
   if (recommendations.length === 0) {
-    return <div className="p-4 text-gray-500">Add more movies to favorites to get recommendations</div>;
+    return (
+      <div className="p-4 text-gray-500">Add more movies to favorites to get recommendations</div>
+    );
   }
 
   return (
@@ -35,7 +41,9 @@ const Recommendations = ({ recommendations, onAddFavorite, onSelectMovie }: Reco
             <div className="p-4 flex-grow">
               <h3 className="font-medium">{movie.Title}</h3>
               <p className="text-sm text-gray-600">{movie.Year}</p>
-              {movie.Genre && <p className="text-xs text-gray-500 mt-1">{movie.Genre.split(', ')[0]}</p>}
+              {movie.Genre && (
+                <p className="text-xs text-gray-500 mt-1">{movie.Genre.split(', ')[0]}</p>
+              )}
             </div>
             <div className="p-3 border-t">
               <button

@@ -66,7 +66,9 @@ export default function App({ account }: { account?: Account }) {
               onClick={() => setTab(key)}
               className={
                 'p-3 text-sm font-medium ' +
-                (tab === key ? 'border-b-2 border-blue-500 text-blue-700 bg-blue-50' : 'text-gray-600')
+                (tab === key
+                  ? 'border-b-2 border-blue-500 text-blue-700 bg-blue-50'
+                  : 'text-gray-600')
               }
             >
               {tabs[key]}

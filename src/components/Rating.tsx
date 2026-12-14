@@ -8,7 +8,8 @@ interface RatingProps {
 }
 
 const Rating = ({ movieId, size = 'md' }: RatingProps) => {
-  const { userRating, averageRating, ratingsCount, isLoading, error, rateMovie } = useRating(movieId);
+  const { userRating, averageRating, ratingsCount, isLoading, error, rateMovie } =
+    useRating(movieId);
 
   const sizeClasses = {
     sm: 'text-xl',

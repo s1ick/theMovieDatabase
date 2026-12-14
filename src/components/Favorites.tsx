@@ -10,7 +10,12 @@ interface FavoritesProps {
   onExport: () => void;
 }
 
-const Favorites = ({ favorites, onSelect, onRemove, onExport }: FavoritesProps): React.JSX.Element => {
+const Favorites = ({
+  favorites,
+  onSelect,
+  onRemove,
+  onExport,
+}: FavoritesProps): React.JSX.Element => {
   if (favorites.length === 0) {
     return <div className="text-gray-500 p-4">No favorites yet</div>;
   }
@@ -50,7 +55,10 @@ const Favorites = ({ favorites, onSelect, onRemove, onExport }: FavoritesProps):
             transition={{ duration: 0.3 }}
             className="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow bg-white"
           >
-            <div className="cursor-pointer h-full flex flex-col" onClick={() => onSelect(movie.imdbID)}>
+            <div
+              className="cursor-pointer h-full flex flex-col"
+              onClick={() => onSelect(movie.imdbID)}
+            >
               <img
                 src={poster(movie.Poster)}
                 onError={missingPoster}

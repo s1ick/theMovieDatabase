@@ -10,13 +10,15 @@ async function request<T>(params: Record<string, string>, signal: AbortSignal): 
 }
 
 export async function search(title: string, signal: AbortSignal): Promise<Movie[]> {
-  if (demo) return sample.filter((movie) => movie.Title.toLowerCase().includes(title.toLowerCase()));
+  if (demo)
+    return sample.filter((movie) => movie.Title.toLowerCase().includes(title.toLowerCase()));
   if (!title) return [];
   const data = await request<{ Search?: Movie[]; Response: string; Error?: string }>(
     { s: title },
     signal,
   );
-  if (data.Response === 'False' && data.Error !== 'Movie not found!') throw new Error('Search failed');
+  if (data.Response === 'False' && data.Error !== 'Movie not found!')
+    throw new Error('Search failed');
   return data.Search ?? [];
 }
 

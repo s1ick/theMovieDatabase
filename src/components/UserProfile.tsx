@@ -11,9 +11,9 @@ const UserProfile = () => {
     setIsLoggingOut(true);
     try {
       await signOut(auth);
-      window.location.href = '/'; 
+      window.location.href = '/';
     } catch (error) {
-      console.error("Logout failed:", error);
+      console.error('Logout failed:', error);
     } finally {
       setIsLoggingOut(false);
     }
@@ -23,11 +23,11 @@ const UserProfile = () => {
 
   return (
     <div className="flex items-center space-x-4">
-      <img 
-        src={user.photoURL || `https://ui-avatars.com/api/?name=${user.email}&background=random`} 
-        alt="User" 
-          loading="lazy"
-  decoding="async"
+      <img
+        src={user.photoURL || `https://ui-avatars.com/api/?name=${user.email}&background=random`}
+        alt="User"
+        loading="lazy"
+        decoding="async"
         className="h-8 w-8 rounded-full"
       />
       <span className="text-sm font-medium truncate max-w-xs">
